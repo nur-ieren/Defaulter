@@ -1,6 +1,13 @@
-// WDUnifier.cs
-// 配置場所: Assets/nur_ieren/ 配下(Editorフォルダ不要。全体を #if UNITY_EDITOR で囲んでいます)
-// 対応バージョン: Unity 2022.3.22f1
+// Defaulter.cs
+// 配置場所: Assets/nur_ieren/Defaulter/ 配下（このフォルダごと配置してください）
+//   Assets/nur_ieren/Defaulter/
+//     └─ Defaulter.cs                    (このファイル単体で動作します)
+// ※ 旧名 WDUnifier から改名。旧 WDUnifier.cs が残っていると
+//    メニューが二重に出るので、旧ファイル（と .meta）は削除してください。
+//    ファイル名変更は Unity の Project ウィンドウ上でのリネーム推奨（.meta の GUID を維持するため）。
+//   ※ Assets/Editor/ や Editor フォルダ、asmdef（アセンブリ定義）は不要です。
+//     全体を #if UNITY_EDITOR で囲んでいるため、通常のフォルダに置いてもビルドには影響しません。
+// 対応バージョン: Unity 2022.3.22f1（6000.0.67f1 でも動作する想定）
 //
 // AnimatorController内の全ステートの Write Defaults (m_WriteDefaultValues) を
 // 一括でON/OFFに揃えるツールです。テキストエディタでYAMLを直接書き換える代わりに、
@@ -16,7 +23,7 @@
 // リフレクション走査して検出します（特定ツールのクラスに依存しないため、未知のNDMF拡張にも対応）。
 //
 // 使い方:
-//   Unityメニュー > nur_ieren > WDUnifier
+//   Unityメニュー > nur_ieren > Defaulter
 //   ウィンドウ上部の「日本語 / English」で表示言語を切り替えられます（選択は EditorPrefs に保存されます）。
 //
 #if UNITY_EDITOR
@@ -28,7 +35,8 @@ using UnityEngine;
 
 namespace nur_ieren
 {
-    public class WDUnifier : EditorWindow
+    // クラス名はファイル名 Defaulter.cs と一致させる（EditorWindow のスクリプト紐付けのため）
+    public class Defaulter : EditorWindow
     {
         private enum TargetMode
         {
@@ -51,23 +59,39 @@ namespace nur_ieren
         private bool verboseLog = true;
 
         // --- 表示言語 / Display language ---
-        private const string LangPrefKey = "nur_ieren.WDUnifier.English";
+        private const string LangPrefKey = "nur_ieren.Defaulter.English";
+        // 旧名 WDUnifier 時代のキー。改名で言語設定が初期化されないよう移行する
+        private const string LegacyLangPrefKey = "nur_ieren.WDUnifier.English";
         private bool isEnglish;
 
         private Vector2 scroll;
         private readonly StringBuilder logBuilder = new StringBuilder();
 
-        [MenuItem("nur_ieren/WDUnifier")]
+        [MenuItem("nur_ieren/Defaulter")]
         private static void ShowWindow()
         {
-            var window = GetWindow<WDUnifier>();
+            var window = GetWindow<Defaulter>();
             window.UpdateWindowTitle();
             window.minSize = new Vector2(460, 480);
         }
 
         private void OnEnable()
         {
-            isEnglish = EditorPrefs.GetBool(LangPrefKey, false);
+            if (EditorPrefs.HasKey(LangPrefKey))
+            {
+                isEnglish = EditorPrefs.GetBool(LangPrefKey, false);
+            }
+            else if (EditorPrefs.HasKey(LegacyLangPrefKey))
+            {
+                // 旧キーから移行して、旧キーは消す
+                isEnglish = EditorPrefs.GetBool(LegacyLangPrefKey, false);
+                EditorPrefs.SetBool(LangPrefKey, isEnglish);
+                EditorPrefs.DeleteKey(LegacyLangPrefKey);
+            }
+            else
+            {
+                isEnglish = false;
+            }
             UpdateWindowTitle();
         }
 
@@ -79,7 +103,7 @@ namespace nur_ieren
 
         private void UpdateWindowTitle()
         {
-            titleContent = new GUIContent(T("Write Defaults 一括切り替え", "Write Defaults Batch Switcher"));
+            titleContent = new GUIContent(T("Defaulter", "Defaulter"));
         }
 
         // ウィンドウ上部の言語切り替え (日本語 / English)
@@ -447,7 +471,7 @@ namespace nur_ieren
                     controllerIndex++;
 
                     if (EditorUtility.DisplayCancelableProgressBar(
-                        T("Write Defaults 一括処理中...", "Processing Write Defaults..."),
+                        T("Defaulter 処理中...", "Defaulter: processing..."),
                         $"{controllerIndex} / {controllerTotal}: {controller.name}",
                         (float)controllerIndex / controllerTotal))
                     {
@@ -503,7 +527,7 @@ namespace nur_ieren
                 var state = cs.state;
                 if (state.writeDefaultValues != targetValue)
                 {
-                    Undo.RecordObject(state, "Write Defaults Batch");
+                    Undo.RecordObject(state, "Defaulter: Write Defaults Batch");
                     state.writeDefaultValues = targetValue;
                     EditorUtility.SetDirty(state);
                     changedCount++;
