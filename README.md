@@ -26,12 +26,12 @@ It uses Unity's AnimatorController API instead of directly modifying serialized 
 - **Batch File Selection** — Add multiple Animator Controllers by dragging and dropping them into the tool.
 - **Automatic Controller Detection** — Finds Animator Controllers used by Animator components under the specified GameObject.
 - **NDMF Component Scanning** — Detects Animator Controller references stored in other components, including components used by tools such as Modular Avatar's Merge Animator.
-- **Animator Override Controller Support** — Resolves Animator Override Controllers to their underlying Animator Controllers.
+- **Animator Override Controller Support** — In GameObject mode, resolves Animator Override Controllers to their underlying Animator Controllers.
 - **Inactive Object Support** — Optionally includes inactive GameObjects when searching a hierarchy.
 - **Write Defaults Switching** — Sets all states in the collected Animator Controllers to either ON or OFF.
 - **Preview** — Displays the target Animator Controllers, total state count, and number of states that need to be changed.
 - **Progress and Cancellation** — Displays a progress bar during batch processing and allows the operation to be canceled.
-- **Detailed Logs** — Reports the number of changed states for each controller.
+- **Detailed Logs** — Reports the number of changed states for each controller. This per-controller log can be turned off with the verbose log option.
 - **Undo Support** — Records state changes in Unity's Undo system.
 - **Bilingual Interface** — Switches between Japanese and English, with the selected language saved in EditorPrefs.
 
@@ -43,15 +43,16 @@ It uses Unity's AnimatorController API instead of directly modifying serialized 
 
 1. Open `nur_ieren > Defaulter`.
 2. Choose a target selection mode:
-   - **File** — Add Animator Controllers directly by dragging and dropping them or using the object field.
-   - **GameObject** — Assign a GameObject to search its hierarchy for Animator Controller references.
+   - **File** — Add Animator Controllers directly by dragging and dropping them or using the object field. Animator Override Controllers cannot be added directly in this mode.
+   - **GameObject** — Assign a GameObject to search its hierarchy for Animator Controller references. Animator Override Controllers found here are resolved to their underlying Animator Controllers.
 3. If using GameObject mode, choose whether to include inactive objects.
 4. Select the desired Write Defaults value:
    - `Set ON (1 / true)`
    - `Set OFF (0 / false)`
-5. Click `Preview (check targets and change count)` to review the target controllers and the number of states that need changes.
-6. Click `Run Batch Switch` and confirm the operation.
-7. Check the log to review the results.
+5. Optionally turn off the verbose log if there are many states.
+6. Click `Preview (check targets and change count)` to review the target controllers and the number of states that need changes.
+7. Click `Run Batch Switch` and confirm the operation.
+8. Check the log to review the results.
 
 You can switch the interface language between Japanese and English using the toolbar at the top of the window.
 
@@ -59,7 +60,7 @@ You can switch the interface language between Japanese and English using the too
 
 - All states in the collected Animator Controllers are processed, including states inside nested state machines.
 - In GameObject mode, the tool scans Animator components and serialized object references in other components.
-- Animator Override Controllers are resolved to their underlying Animator Controllers.
+- Animator Override Controllers are resolved to their underlying Animator Controllers in GameObject mode. In File mode, only Animator Controller assets can be registered.
 - Multiple references to the same Animator Controller are processed only once.
 - Only states whose current Write Defaults value differs from the selected value are modified.
 - Canceling an operation stops further processing, but controllers already processed remain changed.
@@ -80,4 +81,4 @@ This project is distributed under the [PolyForm Noncommercial License 1.0.0](htt
 - When redistributing this software, you must include a copy of the license terms (or the URL above) and the following `Required Notice` line.
 - This is a source-available license, not an open-source license as defined by the Open Source Initiative (OSI).
 
-`Required Notice: Copyright (c) 2026 vor_ges and nur_ieren`
+`Required Notice: Copyright (C) 2026 vor_ges and nur_ieren`

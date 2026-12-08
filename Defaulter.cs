@@ -7,7 +7,7 @@
 //    ファイル名変更は Unity の Project ウィンドウ上でのリネーム推奨（.meta の GUID を維持するため）。
 //   ※ Assets/Editor/ や Editor フォルダ、asmdef（アセンブリ定義）は不要です。
 //     全体を #if UNITY_EDITOR で囲んでいるため、通常のフォルダに置いてもビルドには影響しません。
-// 対応バージョン: Unity 2022.3.22f1（6000.0.67f1 でも動作する想定）
+// 対応バージョン: Unity 6000.0.67f1
 //
 // AnimatorController内の全ステートの Write Defaults (m_WriteDefaultValues) を
 // 一括でON/OFFに揃えるツールです。テキストエディタでYAMLを直接書き換える代わりに、
