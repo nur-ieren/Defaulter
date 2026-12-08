@@ -68,7 +68,7 @@ namespace nur_ieren
         private Vector2 scroll;
         private readonly StringBuilder logBuilder = new StringBuilder();
 
-        [MenuItem("nur_ieren/Defaulter")]
+        [MenuItem("nur_ieren/Defaulter", false, 1030)]
         private static void ShowWindow()
         {
             var window = GetWindow<Defaulter>();
