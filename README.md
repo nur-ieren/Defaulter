@@ -1,4 +1,4 @@
-# WDUnifier
+# Defaulter
 
 [日本語](README.ja.md)
 
@@ -6,7 +6,7 @@ A Unity Editor tool for batch-switching Write Defaults settings across Animator 
 
 ## Concept
 
-WDUnifier was created to simplify the process of managing Write Defaults settings in avatar projects.
+Defaulter was created to simplify the process of managing Write Defaults settings in avatar projects.
 
 When working with multiple Animator Controllers, manually changing the Write Defaults setting of every state can be time-consuming.
 
@@ -17,7 +17,7 @@ It uses Unity's AnimatorController API instead of directly modifying serialized 
 ## Overview
 
 - **Unity Version:** 2022.3.22f1
-- **Menu:** `nur_ieren > WDUnifier`
+- **Menu:** `nur_ieren > Defaulter`
 - **Display Languages:** Japanese / English
 
 ## Features
@@ -41,7 +41,7 @@ It uses Unity's AnimatorController API instead of directly modifying serialized 
 
 ## How to use
 
-1. Open `nur_ieren > WDUnifier`.
+1. Open `nur_ieren > Defaulter`.
 2. Choose a target selection mode:
    - **File** — Add Animator Controllers directly by dragging and dropping them or using the object field.
    - **GameObject** — Assign a GameObject to search its hierarchy for Animator Controller references.
