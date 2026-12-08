@@ -47,8 +47,9 @@ namespace nur_ieren
         private TargetMode targetMode = TargetMode.File;
 
         // --- ファイル指定モード ---
-        private readonly List<AnimatorController> targetControllers = new List<AnimatorController>();
-        private AnimatorController fileToAdd;
+        // AnimatorController と AnimatorOverrideController の両方を受け付ける
+        private readonly List<RuntimeAnimatorController> targetControllers = new List<RuntimeAnimatorController>();
+        private RuntimeAnimatorController fileToAdd;
 
         // --- GameObject指定モード ---
         private GameObject targetGameObject;
@@ -209,7 +210,7 @@ namespace nur_ieren
             HandleDragAndDrop(dropArea);
 
             EditorGUILayout.BeginHorizontal();
-            fileToAdd = (AnimatorController)EditorGUILayout.ObjectField(fileToAdd, typeof(AnimatorController), false);
+            fileToAdd = (RuntimeAnimatorController)EditorGUILayout.ObjectField(fileToAdd, typeof(RuntimeAnimatorController), false);
             using (new EditorGUI.DisabledScope(fileToAdd == null))
             {
                 if (GUILayout.Button(T("追加", "Add"), GUILayout.Width(50)))
@@ -223,16 +224,19 @@ namespace nur_ieren
             if (targetControllers.Count > 0)
             {
                 EditorGUILayout.LabelField(T($"登録済み: {targetControllers.Count} 件", $"Registered: {targetControllers.Count}"));
-                for (int i = targetControllers.Count - 1; i >= 0; i--)
+                int removeAt = -1;
+                for (int i = 0; i < targetControllers.Count; i++)
                 {
                     EditorGUILayout.BeginHorizontal();
-                    EditorGUILayout.ObjectField(targetControllers[i], typeof(AnimatorController), false);
+                    EditorGUILayout.ObjectField(targetControllers[i], typeof(RuntimeAnimatorController), false);
                     if (GUILayout.Button("×", GUILayout.Width(24)))
                     {
-                        targetControllers.RemoveAt(i);
+                        removeAt = i;
                     }
                     EditorGUILayout.EndHorizontal();
                 }
+                // 描画ループ中に要素数を変えると IMGUI のレイアウトが崩れるため、削除はループ後に行う
+                if (removeAt >= 0) targetControllers.RemoveAt(removeAt);
                 if (GUILayout.Button(T("リストを全てクリア", "Clear all")))
                 {
                     targetControllers.Clear();
@@ -248,7 +252,7 @@ namespace nur_ieren
             switch (evt.type)
             {
                 case EventType.DragUpdated:
-                    bool hasValid = System.Array.Exists(DragAndDrop.objectReferences, o => o is AnimatorController);
+                    bool hasValid = System.Array.Exists(DragAndDrop.objectReferences, o => o is RuntimeAnimatorController);
                     DragAndDrop.visualMode = hasValid ? DragAndDropVisualMode.Copy : DragAndDropVisualMode.Rejected;
                     evt.Use();
                     break;
@@ -257,9 +261,9 @@ namespace nur_ieren
                     DragAndDrop.AcceptDrag();
                     foreach (var obj in DragAndDrop.objectReferences)
                     {
-                        if (obj is AnimatorController ac)
+                        if (obj is RuntimeAnimatorController rac)
                         {
-                            AddControllerToList(ac);
+                            AddControllerToList(rac);
                         }
                     }
                     evt.Use();
@@ -267,11 +271,11 @@ namespace nur_ieren
             }
         }
 
-        private void AddControllerToList(AnimatorController ac)
+        private void AddControllerToList(RuntimeAnimatorController rac)
         {
-            if (ac != null && !targetControllers.Contains(ac))
+            if (rac != null && !targetControllers.Contains(rac))
             {
-                targetControllers.Add(ac);
+                targetControllers.Add(rac);
             }
         }
 
@@ -313,7 +317,9 @@ namespace nur_ieren
             var result = new HashSet<AnimatorController>();
             foreach (var c in targetControllers)
             {
-                if (c != null) result.Add(c);
+                // Override Controller は元となる AnimatorController に解決してから処理する
+                var ac = ResolveToAnimatorController(c);
+                if (ac != null) result.Add(ac);
             }
             return result;
         }
@@ -385,11 +391,20 @@ namespace nur_ieren
         private static AnimatorController ResolveToAnimatorController(RuntimeAnimatorController rac)
         {
             // Override Controller が連鎖している場合も辿ってベースのAnimatorControllerまで解決する
+            var visited = new HashSet<RuntimeAnimatorController>();
             while (rac is AnimatorOverrideController overrideController)
             {
+                if (!visited.Add(rac)) return null; // 自己参照などの循環で無限ループしないように
                 rac = overrideController.runtimeAnimatorController;
             }
             return rac as AnimatorController;
+        }
+
+        // パッケージ内など、編集できないアセットかどうか（保存しても反映されないため対象外にする）
+        private static bool IsReadOnlyController(AnimatorController controller)
+        {
+            string path = AssetDatabase.GetAssetPath(controller);
+            return !string.IsNullOrEmpty(path) && !AssetDatabase.IsOpenForEdit(path);
         }
 
         // ============================================================
@@ -407,6 +422,11 @@ namespace nur_ieren
 
             foreach (var c in controllers)
             {
+                if (IsReadOnlyController(c))
+                {
+                    logBuilder.AppendLine(T($" - {AssetDatabase.GetAssetPath(c)} (読み取り専用のため対象外)", $" - {AssetDatabase.GetAssetPath(c)} (read-only, skipped)"));
+                    continue;
+                }
                 int before = willChange;
                 foreach (var layer in c.layers)
                 {
@@ -459,9 +479,15 @@ namespace nur_ieren
             }
 
             int totalChanged = 0;
+            int skippedReadOnly = 0;
             int controllerIndex = 0;
             int controllerTotal = controllers.Count;
             bool canceled = false;
+
+            // 一括変更を1回のUndoで戻せるようにグループ化する
+            Undo.IncrementCurrentGroup();
+            Undo.SetCurrentGroupName("Defaulter");
+            int undoGroup = Undo.GetCurrentGroup();
 
             AssetDatabase.StartAssetEditing();
             try
@@ -477,6 +503,14 @@ namespace nur_ieren
                     {
                         canceled = true;
                         break;
+                    }
+
+                    if (IsReadOnlyController(controller))
+                    {
+                        skippedReadOnly++;
+                        logBuilder.AppendLine(T($"SKIP (読み取り専用): {AssetDatabase.GetAssetPath(controller)}", $"SKIP (read-only): {AssetDatabase.GetAssetPath(controller)}"));
+                        controllerIndex++;
+                        continue;
                     }
 
                     int changedInThisController = 0;
@@ -504,7 +538,13 @@ namespace nur_ieren
                 EditorUtility.ClearProgressBar();
             }
 
+            Undo.CollapseUndoOperations(undoGroup);
             AssetDatabase.SaveAssets();
+
+            if (skippedReadOnly > 0)
+            {
+                logBuilder.AppendLine(T($"読み取り専用のため対象外にした Controller: {skippedReadOnly} 件", $"Controllers skipped as read-only: {skippedReadOnly}"));
+            }
 
             logBuilder.AppendLine("----------------------------");
             if (canceled)

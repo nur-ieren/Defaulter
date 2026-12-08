@@ -16,7 +16,7 @@ Defaulterは、アバタープロジェクトにおけるWrite Defaultsの設定
 
 ## 概要
 
-- **Unityバージョン：** 2022.3.22f1
+- **Unityバージョン：** 6000.0.67f1
 - **メニュー：** `nur_ieren > Defaulter`
 - **表示言語：** 日本語 / 英語
 
@@ -26,7 +26,7 @@ Defaulterは、アバタープロジェクトにおけるWrite Defaultsの設定
 - **複数ファイルの一括選択** — Animator Controllerをツールにドラッグ＆ドロップして、複数のファイルを追加できます。
 - **Animator Controllerの自動検出** — 指定したGameObject以下のAnimatorコンポーネントから、使用されているAnimator Controllerを検索します。
 - **NDMFコンポーネントのスキャン** — Modular AvatarのMerge Animatorなどのツールで使用されるコンポーネントを含め、他のコンポーネント内に保存されたAnimator Controllerへの参照も検出します。
-- **Animator Override Controllerへの対応** — GameObject指定モードでは、Animator Override Controllerから元となるAnimator Controllerを解決して処理します。
+- **Animator Override Controllerへの対応** — どちらの指定モードでも、Animator Override Controllerから元となるAnimator Controllerを解決して処理します。
 - **非アクティブオブジェクトへの対応** — 階層検索時に、非アクティブなGameObjectを対象に含めるか選択できます。
 - **Write Defaultsの一括切り替え** — 収集したAnimator Controller内のすべてのStateを、ONまたはOFFに設定します。
 - **プレビュー機能** — 対象となるAnimator Controller、Stateの総数、変更が必要なStateの数を表示します。
@@ -37,13 +37,13 @@ Defaulterは、アバタープロジェクトにおけるWrite Defaultsの設定
 
 ## 動作要件
 
-- Unity 2022.3.22f1
+- Unity 6000.0.67f1
 
 ## 使い方
 
 1. `nur_ieren > Defaulter` を開きます。
 2. 対象の選択方法を指定します。
-   - **ファイル指定** — Animator Controllerをドラッグ＆ドロップするか、オブジェクトフィールドから直接追加します。Animator Override Controllerはこのモードでは直接追加できません。
+   - **ファイル指定** — Animator ControllerまたはAnimator Override Controllerをドラッグ＆ドロップするか、オブジェクトフィールドから直接追加します。
    - **GameObject指定** — GameObjectを指定し、その階層内にあるAnimator Controllerへの参照を検索します。見つかったAnimator Override Controllerは、元となるAnimator Controllerに解決されます。
 3. GameObject指定の場合、非アクティブなオブジェクトも検索対象に含めるか選択します。
 4. 変更後のWrite Defaultsの値を選択します。
@@ -60,7 +60,8 @@ Defaulterは、アバタープロジェクトにおけるWrite Defaultsの設定
 
 - 収集されたAnimator Controller内のすべてのStateが処理対象となります。ネストされたState Machine内のStateも含まれます。
 - GameObject指定では、Animatorコンポーネントに加えて、他のコンポーネント内に保存されたシリアライズ済みオブジェクト参照もスキャンします。
-- Animator Override Controllerは、GameObject指定モードで元となるAnimator Controllerに解決してから処理されます。ファイル指定モードで登録できるのはAnimator Controllerアセットのみです。
+- Animator Override Controllerは、どちらのモードでも元となるAnimator Controllerに解決してから処理されます。
+- パッケージ内など読み取り専用の場所にあるControllerは変更できないため、プレビューとログにその旨を表示して対象外になります。
 - 同じAnimator Controllerへの参照が複数存在する場合でも、処理は1回のみ行われます。
 - 現在のWrite Defaultsの値が選択した値と異なるStateのみ変更されます。
 - 処理をキャンセルした場合、それ以降の処理は停止しますが、すでに処理されたAnimator Controllerの変更は維持されます。
