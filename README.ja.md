@@ -1,4 +1,4 @@
-# WDUnifier
+# Defaulter
 
 [English](README.md)
 
@@ -6,7 +6,7 @@
 
 ## コンセプト
 
-WDUnifierは、アバタープロジェクトにおけるWrite Defaultsの設定管理を簡略化するために開発されました。
+Defaulterは、アバタープロジェクトにおけるWrite Defaultsの設定管理を簡略化するために開発されました。
 
 複数のAnimator Controllerを使用する場合、各StateのWrite Defaults設定を1つずつ手動で変更するには時間がかかります。
 
@@ -17,7 +17,7 @@ WDUnifierは、アバタープロジェクトにおけるWrite Defaultsの設定
 ## 概要
 
 - **Unityバージョン：** 2022.3.22f1
-- **メニュー：** `nur_ieren > WDUnifier`
+- **メニュー：** `nur_ieren > Defaulter`
 - **表示言語：** 日本語 / 英語
 
 ## 機能
@@ -41,7 +41,7 @@ WDUnifierは、アバタープロジェクトにおけるWrite Defaultsの設定
 
 ## 使い方
 
-1. `nur_ieren > WDUnifier` を開きます。
+1. `nur_ieren > Defaulter` を開きます。
 2. 対象の選択方法を指定します。
    - **File** — Animator Controllerをドラッグ＆ドロップするか、オブジェクトフィールドから直接追加します。
    - **GameObject** — GameObjectを指定し、その階層内にあるAnimator Controllerへの参照を検索します。
