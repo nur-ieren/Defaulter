@@ -11,35 +11,23 @@
 
 ## 機能
 
-- **複数の対象選択方法** — Animator Controllerを直接指定する方法と、GameObjectの階層を指定する方法に対応しています。
-- **複数ファイルの一括選択** — Animator Controllerをツールにドラッグ＆ドロップして、複数のファイルを追加できます。
-- **Animator Controllerの自動検出** — 指定したGameObject以下のAnimatorコンポーネントから、使用されているAnimator Controllerを検索します。
-- **NDMFコンポーネントのスキャン** — Modular AvatarのMerge Animatorなどのツールで使用されるコンポーネントを含め、他のコンポーネント内に保存されたAnimator Controllerへの参照も検出します。
-- **Animator Override Controllerへの対応** — どちらの指定モードでも、Animator Override Controllerから元となるAnimator Controllerを解決して処理します。
-- **非アクティブオブジェクトへの対応** — 階層検索時に、非アクティブなGameObjectを対象に含めるか選択できます。
-- **Write Defaultsの一括切り替え** — 収集したAnimator Controller内のすべてのStateを、ONまたはOFFに設定します。
-- **プレビュー機能** — 対象となるAnimator Controller、Stateの総数、変更が必要なStateの数を表示します。
-- **進捗表示・キャンセル** — 一括処理中に進捗バーを表示し、処理をキャンセルできます。
-- **詳細ログ** — Animator Controllerごとに、変更されたStateの数を出力します。詳細ログの出力はオプションでOFFにできます。
-- **Undoへの対応** — Stateの変更をUnityのUndoシステムに記録します。
-- **日本語・英語の切り替え** — 日本語と英語の表示を切り替えられます。選択した言語はEditorPrefsに保存されます。
-
-## 動作要件
-
-- Unity 6000.0.67f1
+- **対象の指定** — Animator Controllerを直接指定するか、GameObjectの階層を指定
+- **複数ファイルの一括選択** — Animator ControllerやOverride Controllerをドラッグ＆ドロップ、またはオブジェクトフィールドで追加
+- **Animator Controllerの自動検出** — 指定した階層内のAnimatorコンポーネントやNDMFコンポーネントから参照を検索
+- **Write Defaultsの一括切り替え** — 対象のStateをONまたはOFFに変更
 
 ## 使い方
 
-1. `nur_ieren > Defaulter` を開きます。
-2. 対象の選択方法を指定します。
+1. このリポジトリのファイルをUnityプロジェクト内の `Assets/nur_ieren/Defaulter` に配置してください。
+2. `nur_ieren > Defaulter` を開きます。
+3. 対象の選択方法を指定します。
    - **ファイル指定** — Animator ControllerまたはAnimator Override Controllerをドラッグ＆ドロップするか、オブジェクトフィールドから直接追加します。
    - **GameObject指定** — GameObjectを指定し、その階層内にあるAnimator Controllerへの参照を検索します。見つかったAnimator Override Controllerは、元となるAnimator Controllerに解決されます。
 4. 変更後のWrite Defaultsの値を選択します。
    - `ON にする (1 / true)`
    - `OFF にする (0 / false)`
-6. `プレビュー` をクリックし、対象のAnimator Controllerと変更が必要なStateの数を確認します。
-7. `一括切り替えを実行` をクリックし、確認画面で実行を確定します。
-8. ログを確認し、処理結果を確認します。
+5. `プレビュー` をクリックし、対象のAnimator Controllerと変更が必要なStateの数を確認します。
+6. `一括切り替えを実行` をクリックし、確認画面で実行を確定します。
 
 ## 注意事項
 
