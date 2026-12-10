@@ -13,7 +13,7 @@ A Unity Editor tool for batch-switching Write Defaults settings across Animator 
 
 - **Target selection** — Specify Animator Controllers directly or select a GameObject hierarchy.
 - **Multiple-file selection** — Drag and drop multiple Animator Controllers or Animator Override Controllers, or add them through object fields.
-- **Automatic Animator Controller detection** — Searches Animator components and NDMF components in the specified hierarchy for references.
+- **Automatic Animator Controller detection** — Searches Animator components and scans serialized references on all components in the specified hierarchy for Animator Controller references.
 - **Batch Write Defaults switching** — Changes target states to ON or OFF.
 
 ## How to use

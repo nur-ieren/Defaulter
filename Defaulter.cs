@@ -14,7 +14,7 @@
 // AnimatorController の公式API経由で安全に書き換えます。
 //
 // 対象の指定方法は2種類:
-//   ・ファイル指定    : Animator Controller アセットを直接ドラッグ&ドロップ／追加（複数可）
+//   ・ファイル指定    : Animator Controller / Animator Override Controller アセットを直接ドラッグ&ドロップ／追加（複数可。Override Controllerは元のAnimator Controllerに解決）
 //   ・GameObject指定  : 指定GameObject配下から使われている Animator Controller を自動検出
 //
 // GameObject指定モードでは、Animatorコンポーネントの runtimeAnimatorController だけでなく、
@@ -479,6 +479,7 @@ namespace nur_ieren
             }
 
             int totalChanged = 0;
+            int processedControllers = 0;
             int skippedReadOnly = 0;
             int controllerIndex = 0;
             int controllerTotal = controllers.Count;
@@ -509,9 +510,10 @@ namespace nur_ieren
                     {
                         skippedReadOnly++;
                         logBuilder.AppendLine(T($"SKIP (読み取り専用): {AssetDatabase.GetAssetPath(controller)}", $"SKIP (read-only): {AssetDatabase.GetAssetPath(controller)}"));
-                        controllerIndex++;
                         continue;
                     }
+
+                    processedControllers++;
 
                     int changedInThisController = 0;
                     foreach (var layer in controller.layers)
@@ -541,22 +543,19 @@ namespace nur_ieren
             Undo.CollapseUndoOperations(undoGroup);
             AssetDatabase.SaveAssets();
 
-            if (skippedReadOnly > 0)
-            {
-                logBuilder.AppendLine(T($"読み取り専用のため対象外にした Controller: {skippedReadOnly} 件", $"Controllers skipped as read-only: {skippedReadOnly}"));
-            }
-
             logBuilder.AppendLine("----------------------------");
             if (canceled)
             {
-                logBuilder.AppendLine(T($"キャンセルされました。途中まで {totalChanged} ステートを変更済みです。", $"Canceled. {totalChanged} state(s) were changed before cancellation."));
+                logBuilder.AppendLine(T(
+                    $"キャンセルされました。処理済み {processedControllers} 個、読み取り専用のためスキップ {skippedReadOnly} 個、途中まで {totalChanged} ステートを変更済みです。",
+                    $"Canceled. Processed {processedControllers} controller(s), skipped {skippedReadOnly} read-only controller(s), and changed {totalChanged} state(s) before cancellation."));
             }
             else
             {
                 string wdLabel = writeDefaultsValue ? "ON" : "OFF";
                 logBuilder.AppendLine(T(
-                    $"完了：{controllers.Count} 個の Controller、合計 {totalChanged} ステートの Write Defaults を {wdLabel} に変更しました。",
-                    $"Done: changed Write Defaults of {totalChanged} state(s) across {controllers.Count} controller(s) to {wdLabel}."));
+                    $"完了：処理 {processedControllers} 個、読み取り専用のためスキップ {skippedReadOnly} 個（対象 {controllers.Count} 個）、合計 {totalChanged} ステートの Write Defaults を {wdLabel} に変更しました。",
+                    $"Done: processed {processedControllers} controller(s), skipped {skippedReadOnly} read-only controller(s) ({controllers.Count} target controller(s) total), and changed Write Defaults of {totalChanged} state(s) to {wdLabel}."));
             }
         }
 

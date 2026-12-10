@@ -13,7 +13,7 @@
 
 - **対象の指定** — Animator Controllerを直接指定するか、GameObjectの階層を指定
 - **複数ファイルの一括選択** — Animator ControllerやOverride Controllerをドラッグ＆ドロップ、またはオブジェクトフィールドで追加
-- **Animator Controllerの自動検出** — 指定した階層内のAnimatorコンポーネントやNDMFコンポーネントから参照を検索
+- **Animator Controllerの自動検出** — 指定した階層内のAnimatorコンポーネントを検索し、全コンポーネントのシリアライズ参照を走査してAnimator Controllerへの参照を検出
 - **Write Defaultsの一括切り替え** — 対象のStateをONまたはOFFに変更
 
 ## 使い方
