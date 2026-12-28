@@ -104,7 +104,7 @@ namespace nur_ieren
 
         private void UpdateWindowTitle()
         {
-            titleContent = new GUIContent(T("Defaulter", "Defaulter"));
+            titleContent = new GUIContent("Defaulter");
         }
 
         // ウィンドウ上部の言語切り替え (日本語 / English)
